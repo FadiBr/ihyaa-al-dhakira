@@ -248,3 +248,21 @@ body.idle #nav{opacity:0}
   *,*::before,*::after{transition-duration:.01s!important;transition-delay:0s!important}
 }
 .feats button::after{bottom:-.45rem;height:.25rem}
+
+/* cover: product name and institutional logos */
+.s1 h1 em{color:var(--coral)}
+.s1 .label{top:25rem}.s1 h1.ink{top:25.5rem}.s1 .sub{top:58.5rem}
+.logos{position:absolute;right:12.8rem;top:81rem;width:104rem;height:15rem;border-radius:2.8rem;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 2.6rem;opacity:0}
+.logos img{display:block;width:auto;flex:none}
+.s1.on .logos{opacity:1;transition:opacity 1.2s 2s}
+
+/* team photos */
+.team{grid-template-columns:repeat(5,1fr);gap:2.4rem}
+.team .card{height:38rem}
+.iris{width:25rem;height:25rem}
+.iris span{inset:4.2rem;overflow:hidden;transform:translate(calc(var(--ex,0)*.5rem),calc(var(--ey,0)*.5rem))}
+.iris img{width:100%;height:100%;object-fit:cover;display:block}
+.team h3{font-size:3.1rem;white-space:nowrap}
+.pills{top:80rem}
+.logos img{zoom:.86}
+.team h3{font-size:2.9rem}

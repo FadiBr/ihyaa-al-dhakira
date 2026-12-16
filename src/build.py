@@ -10,6 +10,8 @@ html = html.replace("/*{{CSS}}*/", css).replace("/*{{JS}}*/", (src / "app.js").r
 html = html.replace('class="fallback" src="{{portrait}}"', 'class="fallback" data-portrait')
 for k, f in {"portrait": "portrait", "home": "s-home", "live": "s-live", "talk": "s-talk"}.items():
     html = html.replace("{{%s}}" % k, b64(f + ".jpg", "image/jpeg"))
+import re
+html = re.sub(r"\{\{img:([\w.-]+)\}\}", lambda m: b64(m[1], "image/png" if m[1].endswith("png") else "image/jpeg"), html)
 out = src.parent / "ihyaa-al-dhakira.html"
 out.write_text(html, "utf-8")
 print(out.name, round(out.stat().st_size / 1024), "KB")

@@ -672,14 +672,14 @@ hooks[0].enter = from => {
 
 /* 11 · the team: four irises */
 {
-  const ir = $$('.iris', slides[11]);
+  const ir = $$('.iris', slides[12]);
   ir.forEach((x, k) => {
     let h = '<svg viewBox="-110 -110 220 220">';
     for (let i = 0; i < 120; i++) { const a = i / 120 * TAU, r = 92 + 16 * hash(i + k * 200); h += `<line x1="${cos(a) * 78}" y1="${sin(a) * 78}" x2="${cos(a) * r}" y2="${sin(a) * r}" stroke="#0B0B0C" stroke-width="1.3" opacity="${.35 + .5 * hash(i * 3 + k)}"/>`; }
     x.insertAdjacentHTML('afterbegin', h + '</svg>');
   });
   const v = ir.map(() => [0, 0]);
-  hooks[11].draw = t => ir.forEach((x, i) => {
+  hooks[12].draw = t => ir.forEach((x, i) => {
     const r = x.getBoundingClientRect(), dx = ptr.x - r.left - r.width / 2, dy = ptr.y - r.top - r.height / 2, l = Math.hypot(dx, dy) || 1, m = min(1, l / (12 * view.rem));
     const tx = ptr.on ? dx / l * m : sin(t * .6 + i), ty = ptr.on ? dy / l * m : cos(t * .8 + i) * .6;
     v[i][0] += (tx - v[i][0]) * .1; v[i][1] += (ty - v[i][1]) * .1;
@@ -689,8 +689,8 @@ hooks[0].enter = from => {
 
 const FIN = 3.5;
 /* 12 · the trace: one empty bracket becomes thousands, and they become her */
-hooks[12].enter = () => {
-  mount(12); GL.rip.length = 0;
+hooks[11].enter = () => {
+  mount(11); GL.rip.length = 0;
   setGL({ ...FULL, a: 0, f: 1, org: 1, mos: 1, cell: FIN });
   if (RM) return;
   setGL({ cell: 62, f: 0, dev: 0 }); tw(S, { dev: 1 }, 3200, E.sine, 3300); tw(S, { f: 1 }, 700, E.sine, 200);
@@ -698,7 +698,7 @@ hooks[12].enter = () => {
   const speak = () => later(() => { if (now() - ptr.moved > 2500) { const r = GL.rects ? GL.rects().A : null; if (r) GL.ripple(r.x + r.w * .515, r.y + r.h * .61); } speak(); }, 3200);
   later(() => { speak(); }, 3600);
 };
-hooks[12].draw = () => { if (tweens.some(t => t.o === S && t.k === 'lc')) S.cell = exp(S.lc); };
+hooks[11].draw = () => { if (tweens.some(t => t.o === S && t.k === 'lc')) S.cell = exp(S.lc); };
 let lastRip = 0;
 
 /* ═════════ navigation ═════════ */
@@ -776,9 +776,9 @@ const wake = () => { document.body.classList.remove('idle'); clearTimeout(idle);
 addEventListener('pointermove', e => {
   if (!ptr.on) { ptr.sx = e.clientX; ptr.sy = e.clientY; }
   ptr.x = e.clientX; ptr.y = e.clientY; ptr.on = true; ptr.moved = now(); wake();
-  if (cur === 12 && now() - lastRip > 420) { lastRip = now(); GL.ripple(ptr.x, ptr.y); }
+  if (cur === 11 && now() - lastRip > 420) { lastRip = now(); GL.ripple(ptr.x, ptr.y); }
 });
-addEventListener('pointerdown', e => { if (cur === 12) GL.ripple(e.clientX, e.clientY); });
+addEventListener('pointerdown', e => { if (cur === 11) GL.ripple(e.clientX, e.clientY); });
 document.addEventListener('pointerleave', () => { ptr.on = false; });
 addEventListener('resize', measure);
 addEventListener('hashchange', () => go((parseInt(location.hash.slice(1)) || 1) - 1));
