@@ -482,6 +482,15 @@ class Bust {
 /* ═════════ slides ═════════ */
 const slides = $$('.slide');
 const hooks = slides.map(() => ({ enter() {}, leave() {}, draw() {}, pick() {} }));
+// page number on every slide, from its position, so it stays right when slides are added or moved
+const pad = n => String(n).padStart(2, '0');
+slides.forEach((s, i) => {
+  const p = document.createElement('p');
+  p.className = 'num'; p.dir = 'ltr';
+  p.setAttribute('aria-label', `الشريحة ${i + 1} من ${slides.length}`);
+  p.innerHTML = `<b>${pad(i + 1)}</b><span>/</span>${pad(slides.length)}`;
+  ($('.box', s) || s).append(p);
+});
 const S = GL.S;
 const mount = i => { if (GL.ok && GL.cv.parentElement !== slides[i]) slides[i].prepend(GL.cv); };
 const setGL = o => { for (const k in o) { tweens = tweens.filter(t => !(t.o === S && t.k === k)); S[k] = o[k]; } };
