@@ -118,9 +118,70 @@
   <div class="box">
     <p class="label"><span>عرض حيّ</span></p>
     <h2 class="ink">[ال]حكاية: جرّبوها معنا</h2>
-    <figure data-slot="top"><button aria-label="ادخل"><img src="{{home}}" alt="" style="background:#fff"></button><figcaption><b>1 · ادخل</b><span>الصفحة الرئيسية</span></figcaption></figure>
-    <figure data-slot="low"><button aria-label="عيش لحظتها"><img src="{{live}}" alt="" style="background:#020203"></button><figcaption><b>2 · عيش لحظتها</b><span>9 أفريل 1938، وسط دارها</span></figcaption></figure>
-    <figure data-slot="big"><button aria-label="احكي معاها"><img src="{{talk}}" alt="" style="background:#040405"></button><figcaption><b>3 · احكي معاها</b><span>بصوتك، وتجاوبك</span></figcaption></figure>
+    <figure data-slot="top"><button aria-label="ادخل"><img data-key="home" src="{{home}}" alt="" style="background:#fff"></button><figcaption><b>1 · ادخل</b><span>الصفحة الرئيسية</span></figcaption></figure>
+    <figure data-slot="low"><button aria-label="عيش لحظتها"><img data-key="live" src="{{live}}" alt="" style="background:#020203"></button><figcaption><b>2 · عيش لحظتها</b><span>9 أفريل 1938، وسط دارها</span></figcaption></figure>
+    <figure data-slot="big"><button aria-label="احكي معاها"><img data-key="talk" src="{{talk}}" alt="" style="background:#040405"></button><figcaption><b>3 · احكي معاها</b><span>بصوتك، وتجاوبك</span></figcaption></figure>
+  </div>
+</section>
+
+<!-- 8 · demo video -->
+<section class="slide dark sv" data-name="فيديو العرض">
+  <div class="box">
+    <p class="label"><span>فيديو العرض</span></p>
+    <div class="player">
+      <video src="demo-full-ar.mp4" poster="{{img:v-poster.jpg}}" preload="metadata" playsinline></video>
+      <button class="play" aria-label="تشغيل الفيديو"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg></button>
+      <div class="cap"><h2>رحلة كاملة مع نبيهة</h2><p>من الحوار بالصوت إلى مشاهد ثلاثية الأبعاد من حياتها</p></div>
+      <p class="miss" hidden>ضع ملف demo-full-ar.mp4 في نفس مجلّد العرض لتشغيل الفيديو</p>
+      <div class="seek"><u></u></div>
+      <time class="clock" dir="ltr"></time>
+    </div>
+  </div>
+</section>
+
+<!-- 8 · cross-platform -->
+<section class="slide light sx" data-name="على كل الشاشات">
+  <div class="box">
+    <p class="label"><span>متعدّدة المنصّات</span></p>
+    <h2 class="ink">حكاية واحدة، على كل الشاشات</h2>
+    <p class="by">على نظارة الواقع الافتراضي، وعلى الويب من أي جهاز، وبالعربية دائمًا</p>
+    <div class="devs">
+      <button class="dev web" data-i="0" aria-label="الويب على أي جهاز">
+        <div class="combo"><div class="laptop"><div class="lid"><div class="bar"><i></i><i></i><i></i><u></u></div><div class="scr"><img data-shot="talk" alt=""></div></div><div class="base"></div></div><div class="phone"><div class="scr"><img data-shot="talk" alt=""><strong>نبيهة بن ميلاد</strong><span class="mic"><em></em>نسمعك، احكي</span></div></div></div>
+        <p><b>الويب</b><span>على أي جهاز: الحاسوب والهاتف وغيرهما</span></p>
+      </button>
+      <button class="dev vr" data-i="1" aria-label="نظارة الواقع الافتراضي">
+        <svg class="hmd" viewBox="0 0 520 330" aria-hidden="true">
+          <defs>
+            <clipPath id="lensL"><circle cx="178" cy="160" r="76"/></clipPath>
+            <clipPath id="lensR"><circle cx="342" cy="160" r="76"/></clipPath>
+            <radialGradient id="vig"><stop offset=".62" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".85"/></radialGradient>
+          </defs>
+          <path class="strap" d="M38 150 C-6 150 -8 92 30 70 M482 150 C526 150 528 92 490 70"/>
+          <rect x="30" y="40" width="460" height="250" rx="92" fill="#0B0B0C"/>
+          <path d="M70 92 Q70 70 104 66 L416 66 Q450 70 450 92 L450 218 Q450 262 404 262 L300 262 Q284 262 276 246 Q260 214 244 246 Q236 262 220 262 L116 262 Q70 262 70 218 Z" fill="#27272B"/>
+          <g clip-path="url(#lensL)"><rect x="96" y="78" width="164" height="164" fill="#040405"/><image data-shot="live" x="-372" y="-14" width="720" height="355" preserveAspectRatio="none"/></g>
+          <g clip-path="url(#lensR)"><rect x="260" y="78" width="164" height="164" fill="#040405"/><image data-shot="live" x="-214" y="-14" width="720" height="355" preserveAspectRatio="none"/></g>
+          <circle cx="178" cy="160" r="76" fill="url(#vig)"/><circle cx="342" cy="160" r="76" fill="url(#vig)"/>
+          <circle class="ring" cx="178" cy="160" r="80"/><circle class="ring" cx="342" cy="160" r="80"/>
+          <circle class="led" cx="260" cy="52" r="6"/>
+        </svg>
+        <p><b>نظارة الواقع الافتراضي</b><span>وجهًا لوجه معها</span></p>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- 10 · the technology -->
+<section class="slide dark st" data-name="التقنيات">
+  <div class="box">
+    <p class="label"><span>التقنيات</span></p>
+    <h2 class="ink">التقنية وراء الحكاية</h2>
+    <div class="tech">
+      <article class="card night" data-v="cube"><canvas></canvas><i>01</i><h3><span dir="ltr">WebXR</span>تجربة ثلاثية الأبعاد في المتصفّح<small>الشيفرة نفسها للويب ولنظارات الواقع الافتراضي</small></h3></article>
+      <article class="card night" data-v="dialog"><canvas></canvas><i>02</i><h3><span dir="ltr">LLM</span>نموذج لغوي كبير يدير الحوار<small>في الوقت الفعلي، بالعربية، ويستند إلى المصادر الموثّقة</small></h3></article>
+    </div>
+    <ol class="flow"><li>سؤالك بالصوت أو الكتابة</li><li>النموذج اللغوي والمصادر</li><li>صوتها في المشهد ثلاثي الأبعاد</li></ol>
   </div>
 </section>
 
@@ -187,11 +248,11 @@
     <p class="label"><span>الفريق</span></p>
     <h2 class="ink">فريق متنوّع: التقنية والفن والتاريخ</h2>
     <div class="team">
-      <article class="card"><div class="iris"><span><img src="{{img:t-1.jpg}}" alt=""></span></div><h3 dir="ltr">Karim Mlayah</h3></article>
-      <article class="card"><div class="iris"><span><img src="{{img:t-2.jpg}}" alt=""></span></div><h3 dir="ltr">Elyes Kacem</h3></article>
-      <article class="card"><div class="iris"><span><img src="{{img:t-3.jpg}}" alt=""></span></div><h3 dir="ltr">Amana Khachnaoui</h3></article>
-      <article class="card"><div class="iris"><span><img src="{{img:t-4.jpg}}" alt=""></span></div><h3 dir="ltr">Fadi Ben Rejeb</h3></article>
-      <article class="card"><div class="iris"><span><img src="{{img:t-5.jpg}}" alt=""></span></div><h3 dir="ltr">Skander Konte</h3></article>
+      <article class="card"><div class="iris"><span><img src="{{img:t-1.jpg}}" alt=""></span></div><h3>كريم مليح</h3></article>
+      <article class="card"><div class="iris"><span><img src="{{img:t-2.jpg}}" alt=""></span></div><h3>الياس قاسم</h3></article>
+      <article class="card"><div class="iris"><span><img src="{{img:t-3.jpg}}" alt=""></span></div><h3>امانة الخشناوي</h3></article>
+      <article class="card"><div class="iris"><span><img src="{{img:t-4.jpg}}" alt=""></span></div><h3>فادي بن رجب</h3></article>
+      <article class="card"><div class="iris"><span><img src="{{img:t-5.jpg}}" alt=""></span></div><h3>اسكندر الكونت</h3></article>
     </div>
     <ul class="pills"><li>التطوير والذكاء الاصطناعي</li><li>التصميم ثلاثي الأبعاد</li><li>البحث التاريخي</li><li>السرد والتجربة</li></ul>
   </div>

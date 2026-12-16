@@ -337,6 +337,22 @@ const SH = {
       g.globalAlpha = w * mix(.35, 1, e.act); g.drawImage(portrait, -b / 2, -h / 2, b, h); g.globalAlpha = 1;
     },
   },
+  cube: {
+    E: [[0, 1], [1, 3], [3, 2], [2, 0], [4, 5], [5, 7], [7, 6], [6, 4], [0, 4], [1, 5], [2, 6], [3, 7]],
+    v(k, r, a, b, o) {
+      let x = (k & 1 ? 1 : -1) * r, y = (k & 2 ? 1 : -1) * r, z = (k & 4 ? 1 : -1) * r;
+      [x, z] = [x * cos(a) - z * sin(a), x * sin(a) + z * cos(a)];
+      [y, z] = [y * cos(b) - z * sin(b), y * sin(b) + z * cos(b)];
+      const q = 1 / (1 + z * .45); o[0] = x * q; o[1] = y * q;
+    },
+    p(i, u, t, e, o) {
+      if (i >= 24) { o[0] = o[1] = 0; return; }
+      const inner = i >= 12, [m, n] = SH.cube.E[i % 12], r = inner ? .26 : .52, a = inner ? -t * .7 + .4 : t * .45, b = inner ? .9 : .42;
+      const A = [0, 0], B = [0, 0]; SH.cube.v(m, r, a, b, A); SH.cube.v(n, r, a, b, B);
+      o[0] = mix(A[0], B[0], u); o[1] = mix(A[1], B[1], u);
+    },
+    s(i) { return i < 12 ? [.95, 0, 1.6, 0] : i < 24 ? [.9, 1, 1.4, 0] : HID; },
+  },
   open: {
     p(i, u, t, e, o) {
       const x0 = mix(-e.ax, e.ax, i / 39) * .97, y = mix(-e.ay, e.ay, u) * 1.02;
@@ -599,16 +615,50 @@ hooks[0].enter = from => {
   hooks[7].enter = () => { unzoom(); ['top', 'low', 'big'].forEach((v, i) => f[i].dataset.slot = v); };
 }
 
+/* 8 · demo video: plays from the file beside the deck */
+{
+  const s = slides[8], pl = $('.player', s), v = $('video', pl), bar = $('.seek u', pl), clock = $('.clock', pl), miss = $('.miss', pl);
+  const mmss = t => `${floor(t / 60)}:${String(floor(t % 60)).padStart(2, '0')}`;
+  const sync = () => { pl.classList.toggle('playing', !v.paused && !v.ended); if (v.duration) { bar.style.width = v.currentTime / v.duration * 100 + '%'; clock.textContent = `${mmss(v.currentTime)} / ${mmss(v.duration)}`; } };
+  const toggle = () => { if (miss.hidden === false) return; if (v.paused || v.ended) { pl.classList.add('started'); v.play().catch(() => {}); } else v.pause(); };
+  ['play', 'pause', 'ended', 'timeupdate', 'loadedmetadata', 'seeked'].forEach(n => v.addEventListener(n, sync));
+  v.addEventListener('error', () => { miss.hidden = false; $('.play', pl).style.display = 'none'; });
+  pl.addEventListener('click', e => { if (e.target.closest('.seek')) return; toggle(); });
+  $('.seek', pl).addEventListener('click', e => { const r = e.currentTarget.getBoundingClientRect(); if (v.duration) { v.currentTime = clamp((e.clientX - r.left) / r.width) * v.duration; pl.classList.add('started'); } });
+  hooks[8].pick = n => { if (n === 0) toggle(); };
+  hooks[8].enter = () => { v.pause(); if (v.readyState) v.currentTime = 0; pl.classList.remove('started', 'playing'); bar.style.width = '0%'; };
+  hooks[8].leave = () => v.pause();
+}
+
+/* 9 · cross-platform: VR headset, and the web on any device */
+{
+  const s = slides[9], box = $('.devs', s), d = $$('.dev', s);
+  // reuse the live-demo screenshots instead of embedding them twice
+  $$('[data-shot]', s).forEach(x => { const src = $(`.s7 img[data-key="${x.dataset.shot}"]`)?.src; if (!src) return; if (x.tagName === 'IMG') x.src = src; else x.setAttribute('href', src); });
+  const show = n => { box.classList.toggle('focus', n >= 0 && n < d.length); d.forEach((x, i) => x.classList.toggle('now', i === n)); };
+  let on = -1;
+  hooks[9].pick = n => { clearLater(); on = n === on || n >= d.length ? -1 : n; show(on); };
+  d.forEach((x, i) => x.addEventListener('click', () => hooks[9].pick(i)));
+  hooks[9].enter = () => { on = -1; show(-1); if (!RM) { d.forEach((_, i) => later(() => show(on = i), 3000 + i * 2400)); later(() => show(on = -1), 3000 + d.length * 2400); } };
+}
+
+/* 10 · the technology: WebXR and the LLM */
+{
+  const en = $$('.tech .card', slides[10]).map(c => new Engraver($('canvas', c), c.dataset.v, { night: true, zoom: .9 }));
+  en.forEach(e => e.bg = '#1B1B1E');
+  hooks[10].draw = t => en.forEach(e => e.draw(t));
+}
+
 /* 8 · the need */
 {
-  const en = $$('.trio .card', slides[8]).map(c => new Engraver($('canvas', c), c.dataset.v, { zoom: .98 }));
-  hooks[8].enter = () => { en[0].act = 0; tw(en[0], { act: 1 }, 1600, E.io, 900); };
-  hooks[8].draw = t => en.forEach(e => e.draw(t));
+  const en = $$('.trio .card', slides[11]).map(c => new Engraver($('canvas', c), c.dataset.v, { zoom: .98 }));
+  hooks[11].enter = () => { en[0].act = 0; tw(en[0], { act: 1 }, 1600, E.io, 900); };
+  hooks[11].draw = t => en.forEach(e => e.draw(t));
 }
 
 /* 9 · partners: benefit flows out, participation flows in */
 {
-  const s = slides[9], hub = new Engraver($('.hub', s), 'eye', { zoom: .98 }), cv = $('.wires', s), g = cv.getContext('2d'), n = $$('.card', s);
+  const s = slides[12], hub = new Engraver($('.hub', s), 'eye', { zoom: .98 }), cv = $('.wires', s), g = cv.getContext('2d'), n = $$('.card', s);
   hub.bg = '#FAFAF8';
   let on = -1, d = 1; const heat = n.map(() => 0); const W = { k: 0 };
   engines.push({ size() { d = min(devicePixelRatio || 1, 2); cv.width = max(1, cv.clientWidth * d); cv.height = max(1, cv.clientHeight * d); } });
@@ -616,9 +666,9 @@ hooks[0].enter = from => {
   const at = (e, j, u) => { const x1 = 96 + e.s * (e.r ? 13 : 21), y1 = 65 + e.r * 9, f = j * .55 * sin(u * PI), v = u * u * (3 - 2 * u); return [mix(e.x, x1, u), mix(e.y, y1, v) + f]; };
   const set = i => { on = i; n.forEach((c, k) => c.classList.toggle('now', k === i)); hub.look = i < 0 ? null : [ends[i].s, (i % 3 - 1) * .9]; };
   n.forEach((c, i) => { c.addEventListener('pointerenter', () => { clearLater(); set(i); }); c.addEventListener('pointerleave', () => set(-1)); c.addEventListener('focus', () => set(i)); c.addEventListener('blur', () => set(-1)); });
-  hooks[9].pick = i => { clearLater(); if (n[i]) set(on === i ? -1 : i); };
-  hooks[9].enter = () => { set(-1); W.k = 0; tw(W, { k: 1 }, 1600, E.sine, 600); if (!RM) { n.forEach((_, i) => later(() => set(i), 2400 + i * 650)); later(() => set(-1), 2400 + 6 * 650); } };
-  hooks[9].draw = t => {
+  hooks[12].pick = i => { clearLater(); if (n[i]) set(on === i ? -1 : i); };
+  hooks[12].enter = () => { set(-1); W.k = 0; tw(W, { k: 1 }, 1600, E.sine, 600); if (!RM) { n.forEach((_, i) => later(() => set(i), 2400 + i * 650)); later(() => set(-1), 2400 + 6 * 650); } };
+  hooks[12].draw = t => {
     const r = view.rem * d; g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, 192, 108); g.lineCap = 'round';
     ends.forEach((e, i) => {
       heat[i] += ((on === i ? 1 : 0) - heat[i]) * .12;
@@ -635,7 +685,7 @@ hooks[0].enter = from => {
 
 /* 10 · roadmap: eyes open month by month. Drag to travel. */
 {
-  const s = slides[10], cv = $('.months', s), g = cv.getContext('2d'), li = $$('.phases li', s), head = $('.head', s), grab = $('.grab', s);
+  const s = slides[13], cv = $('.months', s), g = cv.getContext('2d'), li = $$('.phases li', s), head = $('.head', s), grab = $('.grab', s);
   const M = { v: 0 }, COL = ['#0B0B0C', '#5A5A5F', '#8E8E93', '#D7192B'], PW = 39.8, GAP = 2.4, TW = 166.4;
   const op = new Float32Array(96); let d = 1;
   engines.push({ size() { d = min(devicePixelRatio || 1, 2); cv.width = max(1, cv.clientWidth * d); cv.height = max(1, cv.clientHeight * d); } });
@@ -645,9 +695,9 @@ hooks[0].enter = from => {
   grab.addEventListener('pointerdown', e => { clearLater(); held = true; grab.setPointerCapture(e.pointerId); tw(M, { v: toM(e.clientX) }, 350, E.out); });
   grab.addEventListener('pointermove', e => { if (held) { tweens = tweens.filter(t => t.o !== M); M.v = toM(e.clientX); } });
   for (const n of ['pointerup', 'pointercancel']) grab.addEventListener(n, () => held = false);
-  hooks[10].pick = n => { if (n < 4) tw(M, { v: (n + 1) * 6 }, 1100, E.io); };
-  hooks[10].enter = () => { op.fill(0); tweens = tweens.filter(t => t.o !== M); M.v = 0; tw(M, { v: 24 }, 6800, E.sine, 1300); };
-  hooks[10].draw = t => {
+  hooks[13].pick = n => { if (n < 4) tw(M, { v: (n + 1) * 6 }, 1100, E.io); };
+  hooks[13].enter = () => { op.fill(0); tweens = tweens.filter(t => t.o !== M); M.v = 0; tw(M, { v: 24 }, 6800, E.sine, 1300); };
+  hooks[13].draw = t => {
     li.forEach((l, i) => l.style.setProperty('--p', clamp((M.v - i * 6) / 6)));
     head.style.left = (12.8 + xOf(M.v)) + 'rem';
     const r = view.rem * d; g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, TW, 28); g.lineCap = 'butt'; g.lineJoin = 'miter';
@@ -672,14 +722,14 @@ hooks[0].enter = from => {
 
 /* 11 · the team: four irises */
 {
-  const ir = $$('.iris', slides[12]);
+  const ir = $$('.iris', slides[15]);
   ir.forEach((x, k) => {
     let h = '<svg viewBox="-110 -110 220 220">';
     for (let i = 0; i < 120; i++) { const a = i / 120 * TAU, r = 92 + 16 * hash(i + k * 200); h += `<line x1="${cos(a) * 78}" y1="${sin(a) * 78}" x2="${cos(a) * r}" y2="${sin(a) * r}" stroke="#0B0B0C" stroke-width="1.3" opacity="${.35 + .5 * hash(i * 3 + k)}"/>`; }
     x.insertAdjacentHTML('afterbegin', h + '</svg>');
   });
   const v = ir.map(() => [0, 0]);
-  hooks[12].draw = t => ir.forEach((x, i) => {
+  hooks[15].draw = t => ir.forEach((x, i) => {
     const r = x.getBoundingClientRect(), dx = ptr.x - r.left - r.width / 2, dy = ptr.y - r.top - r.height / 2, l = Math.hypot(dx, dy) || 1, m = min(1, l / (12 * view.rem));
     const tx = ptr.on ? dx / l * m : sin(t * .6 + i), ty = ptr.on ? dy / l * m : cos(t * .8 + i) * .6;
     v[i][0] += (tx - v[i][0]) * .1; v[i][1] += (ty - v[i][1]) * .1;
@@ -689,8 +739,8 @@ hooks[0].enter = from => {
 
 const FIN = 3.5;
 /* 12 · the trace: one empty bracket becomes thousands, and they become her */
-hooks[11].enter = () => {
-  mount(11); GL.rip.length = 0;
+hooks[14].enter = () => {
+  mount(14); GL.rip.length = 0;
   setGL({ ...FULL, a: 0, f: 1, org: 1, mos: 1, cell: FIN });
   if (RM) return;
   setGL({ cell: 62, f: 0, dev: 0 }); tw(S, { dev: 1 }, 3200, E.sine, 3300); tw(S, { f: 1 }, 700, E.sine, 200);
@@ -698,7 +748,7 @@ hooks[11].enter = () => {
   const speak = () => later(() => { if (now() - ptr.moved > 2500) { const r = GL.rects ? GL.rects().A : null; if (r) GL.ripple(r.x + r.w * .515, r.y + r.h * .61); } speak(); }, 3200);
   later(() => { speak(); }, 3600);
 };
-hooks[11].draw = () => { if (tweens.some(t => t.o === S && t.k === 'lc')) S.cell = exp(S.lc); };
+hooks[14].draw = () => { if (tweens.some(t => t.o === S && t.k === 'lc')) S.cell = exp(S.lc); };
 let lastRip = 0;
 
 /* ═════════ navigation ═════════ */
@@ -776,9 +826,9 @@ const wake = () => { document.body.classList.remove('idle'); clearTimeout(idle);
 addEventListener('pointermove', e => {
   if (!ptr.on) { ptr.sx = e.clientX; ptr.sy = e.clientY; }
   ptr.x = e.clientX; ptr.y = e.clientY; ptr.on = true; ptr.moved = now(); wake();
-  if (cur === 11 && now() - lastRip > 420) { lastRip = now(); GL.ripple(ptr.x, ptr.y); }
+  if (cur === 14 && now() - lastRip > 420) { lastRip = now(); GL.ripple(ptr.x, ptr.y); }
 });
-addEventListener('pointerdown', e => { if (cur === 11) GL.ripple(e.clientX, e.clientY); });
+addEventListener('pointerdown', e => { if (cur === 14) GL.ripple(e.clientX, e.clientY); });
 document.addEventListener('pointerleave', () => { ptr.on = false; });
 addEventListener('resize', measure);
 addEventListener('hashchange', () => go((parseInt(location.hash.slice(1)) || 1) - 1));
