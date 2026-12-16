@@ -1,0 +1,145 @@
+# Builds the presentation from src/ and publishes it to a separate public repo,
+# where GitHub Pages serves it. Runs on every push to main, and can also be run
+# by hand from the Actions tab ("Run workflow").
+#
+# One-time setup (once per repo):
+#   1. Create the PUBLIC repo named in TARGET_REPO below, with a README.
+#   2. Make an SSH key pair: ssh-keygen -t ed25519 -f deck_deploy_key -N ""
+#   3. Public repo > Settings > Deploy keys: add deck_deploy_key.pub,
+#      with "Allow write access" ticked.
+#   4. This repo > Settings > Secrets and variables > Actions: add a secret
+#      named DEPLOY_KEY holding the whole private key file deck_deploy_key.
+#   5. Public repo > Settings > Pages: deploy from branch main, / (root).
+
+name: Deploy presentation
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# One deploy at a time; a newer push replaces an older one still waiting.
+concurrency:
+  group: deploy-presentation
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  # ===== SETTINGS: change these if your public repo has another name =====
+  TARGET_REPO: elyeskacem/ihyaa-al-dhakira-public   # owner/name of the PUBLIC repo
+  TARGET_BRANCH: main                               # branch GitHub Pages serves from
+  # =========================================================================
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check the deploy key is set
+        env:
+          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
+        run: |
+          if [ -z "$DEPLOY_KEY" ]; then
+            echo "::error::The DEPLOY_KEY secret is missing. See the setup steps at the top of deploy.yml."
+            exit 1
+          fi
+
+      - name: Check out the source
+        uses: actions/checkout@v4
+        with:
+          lfs: true   # in case the video is stored with Git LFS
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build the deck
+        run: python src/build.py
+
+      - name: Check the build
+        run: |
+          f=ihyaa-al-dhakira.html
+          test -s "$f" || { echo "::error::$f was not built"; exit 1; }
+          # A {{placeholder}} left in the file means an asset was not embedded.
+          if grep -oE '\{\{[A-Za-z0-9:._-]+\}\}' "$f" | sort -u | head -5 | grep .; then
+            echo "::error::Unfilled placeholders in $f"
+            exit 1
+          fi
+
+      - name: Prepare the site folder
+        shell: python
+        run: |
+          # Copies the deck as index.html, plus every local file it links to
+          # (for example src/assets/demo.mp4), at the same relative path.
+          import pathlib, re, shutil, sys
+          root = pathlib.Path(".").resolve()
+          site = root / "_site"
+          site.mkdir(exist_ok=True)
+          html = (root / "ihyaa-al-dhakira.html").read_text("utf-8")
+          shutil.copy(root / "ihyaa-al-dhakira.html", site / "index.html")
+          (site / ".nojekyll").touch()   # serve files as-is, no Jekyll
+          (site / "README.md").write_text(
+              "# إحياء الذاكرة · العرض\n\n"
+              "This repo is published automatically from a private source repo.\n"
+              "Do not edit it here: every deploy replaces its contents.\n", "utf-8")
+
+          # Relative paths to media, images, fonts and the like, found in
+          # attributes, CSS url(...) or JS strings. data:, http(s): and
+          # absolute paths are skipped.
+          ext = r"mp4|webm|m4v|mov|ogv|ogg|mp3|m4a|wav|vtt|png|jpe?g|gif|svg|webp|avif|ico|woff2?|ttf|otf|pdf|json"
+          pat = re.compile(r"""(?:["'`(]|url\()\s*((?![a-z][a-z0-9+.-]*:|/|#)[^"'`()<>\s?#]+\.(?:%s))(?=[?#"'`)\s])""" % ext, re.I)
+          refs = sorted({re.sub(r"^(\./)+", "", m.group(1)) for m in pat.finditer(html)})
+
+          LIMIT, WARN = 100 * 1024**2, 50 * 1024**2   # GitHub rejects files over 100 MB
+          failed = False
+          for ref in refs:
+              path = ref
+              src = (root / path).resolve()
+              if root not in src.parents:
+                  print(f"::warning::Skipping {ref}: outside the repo"); continue
+              if not src.is_file():
+                  print(f"::warning::The deck links to {ref}, but that file is not in the repo. Publishing without it.")
+                  continue
+              size = src.stat().st_size
+              if size > LIMIT:
+                  print(f"::error::{ref} is {size/1024**2:.0f} MB. GitHub refuses files over 100 MB; compress it below that.")
+                  failed = True; continue
+              if size > WARN:
+                  print(f"::warning::{ref} is {size/1024**2:.0f} MB. It will publish, but GitHub suggests keeping files under 50 MB.")
+              dest = site / path
+              dest.parent.mkdir(parents=True, exist_ok=True)
+              shutil.copy2(src, dest)
+              print(f"Included {path} ({size/1024**2:.1f} MB)")
+          if failed:
+              sys.exit(1)
+          print("Site files:")
+          for f in sorted(site.rglob("*")):
+              if f.is_file(): print("  ", f.relative_to(site), f.stat().st_size)
+
+      - name: Check out the public repo
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.TARGET_REPO }}
+          ssh-key: ${{ secrets.DEPLOY_KEY }}
+          path: _public
+          fetch-depth: 1
+
+      - name: Publish
+        working-directory: _public
+        run: |
+          set -euo pipefail
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # Replace everything with the new build, as one fresh commit, so the
+          # public repo holds only the latest version and no old drafts.
+          git checkout -q --orphan deploy-tmp
+          git rm -rq --cached . >/dev/null 2>&1 || true
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -a ../_site/. .
+          git add -A
+          git commit -q -m "Deploy presentation ($(date -u '+%Y-%m-%d %H:%M') UTC)"
+          git push --force origin "HEAD:$TARGET_BRANCH"
+          echo "Published to https://github.com/$TARGET_REPO (branch $TARGET_BRANCH)"
