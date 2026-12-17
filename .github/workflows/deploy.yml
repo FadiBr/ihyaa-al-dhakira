@@ -1,6 +1,7 @@
 # Builds the presentation from src/ and publishes it on GitHub Pages.
 # Runs on every push to main, and can also be run by hand from the Actions tab
 # ("Run workflow"). The site is served at https://elyeskacem.github.io/ihyaa-al-dhakira/
+# and the demo video alone at https://elyeskacem.github.io/ihyaa-al-dhakira/demo/
 #
 # One-time setup: Settings > Pages > Build and deployment > Source: "GitHub Actions".
 
@@ -86,6 +87,19 @@ jobs:
               dest.parent.mkdir(parents=True, exist_ok=True)
               shutil.copy2(src, dest)
               print(f"Included {ref} ({size/1024**2:.1f} MB)")
+          # The demo-only page (demo/index.html and its video) goes up as a whole folder.
+          demo = root / "demo"
+          if demo.is_dir():
+              for src in demo.rglob("*"):
+                  if not src.is_file(): continue
+                  size = src.stat().st_size
+                  if size > LIMIT:
+                      print(f"::error::{src.relative_to(root)} is {size/1024**2:.0f} MB. Compress it below 100 MB.")
+                      failed = True; continue
+                  dest = site / src.relative_to(root)
+                  dest.parent.mkdir(parents=True, exist_ok=True)
+                  shutil.copy2(src, dest)
+                  print(f"Included {src.relative_to(root)} ({size/1024**2:.1f} MB)")
           if failed:
               sys.exit(1)
           print("Site files:")

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>[ال]حكاية · العرض التوضيحي</title>
+<meta name="description" content="العرض التوضيحي لمنصّة الحكاية: حوار مع نبيهة بن ميلاد وتجربة غامرة في ذاكرة تونس.">
+<meta property="og:title" content="[ال]حكاية · العرض التوضيحي">
+<meta property="og:image" content="poster.jpg">
+<style>
+@font-face{font-family:"Aref Ruqaa";font-weight:700;font-display:swap;src:url(fonts/aref-ar.woff2) format("woff2");unicode-range:U+0600-06FF,U+200C-200E,U+2010-2011,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:"Aref Ruqaa";font-weight:700;font-display:swap;src:url(fonts/aref-la.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:"Readex Pro";font-weight:300 700;font-display:swap;src:url(fonts/readex-ar.woff2) format("woff2");unicode-range:U+0600-06FF,U+200C-200E,U+2010-2011,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:"Readex Pro";font-weight:300 700;font-display:swap;src:url(fonts/readex-la.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+:root{--black:#0B0B0C;--night:#1B1B1E;--coral:#F2525F;--mut:#BDBDC1}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%;background:var(--black);color:#fff}
+body{font-family:"Readex Pro",system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(16px,3vh,32px);min-height:100vh;padding:clamp(16px,4vw,48px)}
+header{text-align:center}
+h1{font-family:"Aref Ruqaa",serif;font-weight:700;font-size:clamp(44px,7vw,88px);line-height:1.3}
+h1 em{font-style:normal;color:var(--coral)}
+p{color:var(--mut);font-size:clamp(15px,1.6vw,19px);margin-top:4px}
+video{display:block;width:min(100%,calc((100vh - 230px) * 16 / 9),1600px);aspect-ratio:16/9;background:#000;border-radius:16px;box-shadow:0 0 0 1px var(--night),0 30px 80px rgba(0,0,0,.6)}
+footer{font-size:14px;color:#77777c}
+footer a{color:var(--mut)}
+</style>
+</head>
+<body>
+<header>
+  <h1 aria-label="الحكاية"><em>[</em>ال<em>]</em>حكاية</h1>
+  <p>العرض التوضيحي · حوار مع نبيهة بن ميلاد</p>
+</header>
+<video src="demo-narrated-ar.mp4" poster="poster.jpg" controls playsinline preload="metadata"></video>
+<footer><a href="demo-narrated-ar.mp4" download>تحميل الفيديو</a> · <a href="../">العرض الكامل</a></footer>
+</body>
+</html>
